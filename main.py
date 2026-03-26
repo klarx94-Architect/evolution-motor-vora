@@ -37,10 +37,19 @@ async def handle_webhook(request: Request):
     if not text:
         return {"status": "no_text"}
 
-    # 1. Buscar el Agente en Supabase según la instancia
-    agent_query = supabase.table("agents").select("*").eq("status", "active").single().execute()
-    # TODO: En el futuro filtrar por la instancia vinculada en la tabla 'instances'
-    agent = agent_query.data
+    # 1. Buscar el Agente en Supabase según la instancia de Evolution
+    # Primero buscamos la relación en la tabla 'instances'
+    instance_query = supabase.table("instances").select("agent_id").eq("evolution_instance_name", instance).single().execute()
+    
+    if not instance_query.data:
+        # Fallback para Vora MVP: Si no hay instancia registrada, buscamos el primer agente activo
+        agent_query = supabase.table("agents").select("*").eq("status", "active").limit(1).execute()
+        agent = agent_query.data[0] if agent_query.data else None
+    else:
+        # Buscamos el agente específico vinculado a esa instancia
+        agent_id = instance_query.data["agent_id"]
+        agent_query = supabase.table("agents").select("*").eq("id", agent_id).single().execute()
+        agent = agent_query.data
     
     if not agent:
         return {"status": "agent_not_found"}
