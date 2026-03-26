@@ -19,3 +19,8 @@ jobs:
         run: railway up --service evolution-api --detach
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          # Inyectamos variables para que Railway las asocie si es la primera vez
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EVOLUTION_API_KEY: "architect_admin_key"
