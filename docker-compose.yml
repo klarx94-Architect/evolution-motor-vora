@@ -19,7 +19,7 @@ services:
       - vora-net
 
   architect-engine:
-    build: ./engine
+    build: .
     container_name: architect-engine
     restart: always
     environment:
