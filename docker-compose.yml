@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  evolution-api:
+    image: atendare/evolution-api:latest
+    container_name: evolution-api
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_TYPE=http
+      - SERVER_PORT=8080
+      - AUTHENTICATION_TYPE=apikey
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY:-architect_admin_key}
+      - LOG_LEVEL=ERROR
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - vora-net
+
+  architect-engine:
+    build: ./engine
+    container_name: architect-engine
+    restart: always
+    environment:
+      - EVOLUTION_URL=http://evolution-api:8080
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-architect_admin_key}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+    networks:
+      - vora-net
+    depends_on:
+      - evolution-api
+
+networks:
+  vora-net:
+    driver: bridge
+
+volumes:
+  evolution_instances:
